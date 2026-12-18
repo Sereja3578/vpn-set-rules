@@ -2,3 +2,6 @@
 rules/
 cache/
 *.log
+
+# Local troubleshooting history
+/LOCAL_NOTES.md

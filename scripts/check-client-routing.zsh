@@ -94,4 +94,22 @@ assert_present "$russia_sr" 'Russia/youtube.list,PROXY' "shadowrocket-russia-mis
 assert_present "$russia_sr" 'Russia/ru-blocked-or-sensitive.list,PROXY' "shadowrocket-russia-missing-ru-blocked-proxy"
 assert_present "$russia_sr" '10\.0\.0\.0/8' "shadowrocket-russia-missing-private-10"
 
+# The provider may remove optional labels such as YT or LTE.
+for file in $abroad_yaml $russia_yaml "$abroad_sr" "$russia_sr"; do
+  if ! grep -Fq '(?i)(Russia|Россия|🇷🇺)' "$file"; then
+    fail "missing-portable-ru-filter: $file"
+  fi
+done
+
+for service in yandex mailru vk rutube mts tbank ozon; do
+  for file in $abroad_yaml; do
+    assert_present "$file" "RULE-SET,abroad-${service},RU-SITES$" "abroad-ru-service-$service"
+  done
+  for file in $russia_yaml; do
+    assert_present "$file" "RULE-SET,abroad-${service},DIRECT$" "russia-direct-service-$service"
+  done
+  assert_present "$abroad_sr" "Abroad/${service}\.list,RU-PROXY$" "shadowrocket-abroad-$service"
+  assert_present "$russia_sr" "Abroad/${service}\.list,DIRECT$" "shadowrocket-russia-$service"
+done
+
 exit "$rc"
